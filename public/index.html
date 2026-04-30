@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Gerenciador de Tarefas</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Notificações Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Tela de Login -->
+    <div id="login-view" class="view active">
+        <div class="login-container glass">
+            <div class="login-header">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <h1>TaskFlow</h1>
+                <p>Organize sua vida, conquiste seus objetivos</p>
+            </div>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Usuário</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="username" placeholder="Digite seu usuário" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="password">Senha</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="password" placeholder="Digite sua senha" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Entrar</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Aplicação Principal -->
+    <div id="app-view" class="view">
+        <nav class="sidebar glass">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-bolt logo-icon"></i>
+                <h2>TaskFlow</h2>
+            </div>
+            
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">EL</div>
+                <div class="user-info">
+                    <span id="user-display-name">elirigobeli</span>
+                    <span class="user-role">Premium</span>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li class="active" data-filter="all">
+                    <i class="fa-solid fa-inbox"></i> Todas Tarefas
+                    <span class="badge" id="badge-total">0</span>
+                </li>
+                <li data-filter="pending">
+                    <i class="fa-solid fa-clock"></i> Pendentes
+                    <span class="badge badge-warning" id="badge-pending">0</span>
+                </li>
+                <li data-filter="in_progress">
+                    <i class="fa-solid fa-spinner"></i> Em Andamento
+                    <span class="badge badge-info" id="badge-progress">0</span>
+                </li>
+                <li data-filter="completed">
+                    <i class="fa-solid fa-check-double"></i> Concluídas
+                    <span class="badge badge-success" id="badge-completed">0</span>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="btn btn-ghost">
+                    <i class="fa-solid fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-header glass">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Buscar tarefas...">
+                </div>
+                
+                <div class="header-actions">
+                    <select id="sort-select" class="select-input">
+                        <option value="created">Mais recentes</option>
+                        <option value="due_date">Data de Vencimento</option>
+                        <option value="priority">Prioridade (Alta-Baixa)</option>
+                        <option value="name">Ordem Alfabética</option>
+                    </select>
+                    <button id="new-task-btn" class="btn btn-primary">
+                        <i class="fa-solid fa-plus"></i> Nova Tarefa
+                    </button>
+                </div>
+            </header>
+
+            <div class="dashboard-stats">
+                <div class="stat-card glass">
+                    <div class="stat-icon warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="stat-details">
+                        <h3>Atrasadas</h3>
+                        <p class="stat-value" id="stat-overdue">0</p>
+                    </div>
+                </div>
+                <div class="stat-card glass">
+                    <div class="stat-icon danger"><i class="fa-solid fa-fire"></i></div>
+                    <div class="stat-details">
+                        <h3>Prioridade 1</h3>
+                        <p class="stat-value" id="stat-p1">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tasks-container" id="tasks-list">
+                <!-- Tarefas serão renderizadas aqui -->
+                <div class="empty-state">
+                    <i class="fa-regular fa-folder-open"></i>
+                    <h3>Nenhuma tarefa encontrada</h3>
+                    <p>Crie uma nova tarefa para começar a se organizar.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nova/Editar Tarefa -->
+    <div id="task-modal" class="modal-overlay">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="modal-title">Nova Tarefa</h2>
+                <button class="close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                
+                <div class="input-group">
+                    <label for="task-name">Título da Tarefa</label>
+                    <input type="text" id="task-name" placeholder="Ex: Finalizar relatório trimestral" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="task-desc">Descrição (Opcional)</label>
+                    <textarea id="task-desc" rows="3" placeholder="Detalhes adicionais sobre a tarefa..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group half">
+                        <label for="task-priority">Prioridade</label>
+                        <select id="task-priority" required>
+                            <option value="P1">P1 - Alta (Urgente)</option>
+                            <option value="P2" selected>P2 - Média (Importante)</option>
+                            <option value="P3">P3 - Baixa (Rotina)</option>
+                        </select>
+                    </div>
+                    <div class="input-group half">
+                        <label for="task-due">Data de Vencimento</label>
+                        <input type="date" id="task-due" required>
+                    </div>
+                </div>
+
+                <div class="input-group" id="status-group" style="display: none;">
+                    <label for="task-status">Status</label>
+                    <select id="task-status">
+                        <option value="pending">Pendente</option>
+                        <option value="in_progress">Em Andamento</option>
+                        <option value="completed">Concluída</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-ghost close-modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="save-task-btn">Salvar Tarefa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
